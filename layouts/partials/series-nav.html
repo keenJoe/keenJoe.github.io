@@ -1,0 +1,14 @@
+{{- $section := .CurrentSection -}}
+{{- $series := $section.Params.series -}}
+{{- $pages := $section.RegularPages.ByPublishDate.Reverse -}}
+{{- if $series }}{{ $pages = $section.RegularPages.ByWeight }}{{ end -}}
+<nav class="turn-page" aria-label="{{ if $series }}专题翻页{{ else }}文章翻页{{ end }}">
+  {{- with $pages.Next . }}
+  <a href="{{ .RelPermalink }}">← {{ if $series }}上一节{{ else }}上一篇{{ end }} · {{ .LinkTitle }}</a>
+  {{- end }}
+  {{- with $pages.Prev . }}
+  <a class="next" href="{{ .RelPermalink }}">{{ if $series }}下一节{{ else }}下一篇{{ end }} · {{ .LinkTitle }} →</a>
+  {{- else }}
+  <a class="next" href="{{ $section.RelPermalink }}">{{ if $series }}回到笔记目录{{ else }}返回文章列表{{ end }} →</a>
+  {{- end }}
+</nav>

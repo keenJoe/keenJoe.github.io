@@ -1,0 +1,40 @@
+{{- $catalog := partialCached "catalog.html" . }}
+<aside class="reader-sidebar" id="reader-nav" aria-label="文章与笔记目录">
+  <nav>
+    {{- with $catalog.posts }}
+    <div class="rail-group">
+      <a class="rail-label" href="{{ "posts/" | relURL }}">技术文章</a>
+      {{- range . }}
+      <a class="leaf" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
+        {{ partial "icon.html" "file" }}<span>{{ .LinkTitle }}</span>
+      </a>
+      {{- end }}
+    </div>
+    {{- end }}
+    {{- with $catalog.topics }}
+    <div class="rail-group">
+      <a class="rail-label" href="{{ $catalog.notesURL }}">学习笔记</a>
+      {{- range . }}
+      <a class="leaf" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
+        {{ partial "icon.html" "folder" }}<span>{{ .LinkTitle }}</span>
+      </a>
+      <div class="rail-children">
+        {{- range $i, $page := .RegularPages.ByWeight }}
+        <a class="leaf" href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>
+          <span class="num">{{ printf "%02d" (add $i 1) }}</span><span>{{ .LinkTitle }}</span>
+        </a>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+    {{- end }}
+  </nav>
+</aside>
+<div class="reader-path">
+  {{- if .IsSection }}
+  <a class="back" href="{{ site.Home.RelPermalink }}">← 返回首页</a>
+  {{- else }}
+  <a class="back" href="{{ .CurrentSection.RelPermalink }}">← 返回{{ if .CurrentSection.Params.series }}笔记目录{{ else }}文章列表{{ end }}</a>
+  {{- end }}
+  <button type="button" id="toggle-nav" aria-controls="reader-nav" hidden>{{ partial "icon.html" "sidebar" }}<span>目录</span></button>
+</div>

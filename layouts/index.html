@@ -1,0 +1,56 @@
+{{- define "main" }}
+{{- $catalog := partialCached "catalog.html" . }}
+<section class="journal-hero">
+  <div class="wrap">
+    <h1>{{ site.Params.homeInfoParams.Title }}<span>.</span></h1>
+    <p>{{ site.Params.homeInfoParams.Content }}</p>
+    <div class="journal-links">
+      {{- range site.Params.socialIcons }}
+      <a href="{{ .url }}" target="_blank" rel="noopener noreferrer me">{{ partial "svg.html" . }}GitHub</a>
+      {{- end }}
+      {{- with .OutputFormats.Get "rss" }}
+      <a href="{{ .RelPermalink }}">{{ partial "svg.html" (dict "name" "rss") }}订阅 RSS</a>
+      {{- end }}
+    </div>
+  </div>
+</section>
+<div class="journal-columns wrap">
+  {{- with $catalog.posts }}
+  <section>
+    <div class="section-heading">
+      <h2>{{ partial "icon.html" "pen" }}最新文章</h2>
+      <a class="more" href="{{ "posts/" | relURL }}">全部文章 {{ partial "icon.html" "arrow" }}</a>
+    </div>
+    {{- range first 4 . }}
+    <article class="journal-entry">
+      {{ partial "journal-meta.html" (dict "page" . "compact" true) }}
+      <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }}<small>草稿</small>{{ end }}</h3>
+      <p class="summary">{{ .Summary | plainify | htmlUnescape | truncate 110 }}</p>
+      <a class="go" href="{{ .RelPermalink }}">阅读全文 {{ partial "icon.html" "arrow" }}</a>
+    </article>
+    {{- end }}
+  </section>
+  {{- end }}
+  {{- with $catalog.topics }}
+  <section id="topics">
+    <div class="section-heading">
+      <h2>{{ partial "icon.html" "book" }}学习笔记</h2>
+      <a class="more" href="{{ if eq (len .) 1 }}{{ $catalog.notesURL }}{{ else }}{{ "archives/" | relURL }}?filter=笔记{{ end }}">按主题查看 {{ partial "icon.html" "arrow" }}</a>
+    </div>
+    {{- range . }}
+    <article class="topic">
+      <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+      {{- range $i, $page := first 4 .RegularPages.ByWeight }}
+      <a class="chapter" href="{{ .RelPermalink }}">
+        <span class="num">{{ printf "%02d" (add $i 1) }}</span>
+        <span>{{ .LinkTitle }}{{ if .Draft }}<small>草稿</small>{{ end }}</span>
+        {{ partial "icon.html" "chevron" }}
+      </a>
+      {{- end }}
+    </article>
+    {{- end }}
+  </section>
+  {{- end }}
+  {{- if not $catalog.pages }}<p class="summary">暂时没有公开的文章或笔记。</p>{{ end }}
+</div>
+{{- end }}
