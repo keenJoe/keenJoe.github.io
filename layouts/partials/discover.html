@@ -1,0 +1,53 @@
+{{- $archive := eq .Layout "archives" }}
+{{- $catalog := partialCached "catalog.html" . }}
+<section class="journal-index" id="discover" data-index="{{ "index.json" | relURL }}">
+  <h1 class="index-title">{{ if $archive }}内容归档{{ else }}全文搜索{{ end }}</h1>
+  <div class="search-box" role="search">
+    {{ partial "icon.html" "search" }}
+    <input id="query" aria-label="搜索全文" type="search" autocomplete="off" maxlength="120"
+      placeholder="{{ .Params.placeholder | default "搜索文章、笔记和代码…" }}"{{ if not $archive }} autofocus{{ end }}>
+    <button type="button" id="clear" aria-label="清空搜索条件" hidden>×</button>
+    <kbd>/</kbd>
+  </div>
+  <div class="filters" role="group" aria-label="按内容类型或主题筛选"></div>
+  {{- if $archive }}
+  <div class="index-links">
+    <a href="{{ "tags/" | relURL }}">全部标签 ↗</a>
+    <a href="{{ "categories/" | relURL }}">全部分类 ↗</a>
+    <a href="{{ "index.xml" | relURL }}">订阅 RSS</a>
+  </div>
+  {{- end }}
+  <p id="status" role="status"></p>
+  <div id="results">
+    {{- if $archive }}
+      {{- range $catalog.pages.GroupByPublishDate "2006" }}
+      <section class="year">
+        <h2 id="{{ .Key }}">{{ .Key }} 年</h2>
+        {{- range .Pages.ByPublishDate.Reverse }}
+        <a class="entry-row" href="{{ .RelPermalink }}">
+          {{ partial "icon.html" (cond .CurrentSection.Params.series "book" "file") }}
+          <span class="row-copy">
+            <strong>{{ .LinkTitle }}{{ if .Draft }}<small>草稿</small>{{ end }}</strong>
+            <span>{{ if .CurrentSection.Params.series }}笔记 · {{ .CurrentSection.LinkTitle }}{{ else }}文章{{ end }}</span>
+          </span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+          {{ partial "icon.html" "open" }}
+        </a>
+        {{- end }}
+      </section>
+      {{- else }}<p class="empty">暂无归档。</p>
+      {{- end }}
+    {{- else }}
+      <noscript>请启用 JavaScript 使用全文搜索，或浏览<a href="{{ "archives/" | relURL }}">归档</a>。</noscript>
+    {{- end }}
+  </div>
+  <button class="go" type="button" id="reset" hidden>清空搜索条件</button>
+  {{- if not $archive }}<a class="go" href="{{ site.Home.RelPermalink }}">← 返回首页</a>{{ end }}
+  <template id="result">
+    <a class="entry-row">
+      {{ partial "icon.html" "file" }}{{ partial "icon.html" "book" }}
+      <span class="row-copy"><strong></strong><span></span></span>
+      <time></time>{{ partial "icon.html" "open" }}
+    </a>
+  </template>
+</section>

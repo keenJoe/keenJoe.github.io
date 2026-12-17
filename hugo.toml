@@ -1,9 +1,9 @@
 baseURL = "https://keenjoe.github.io/"
-title = "KeenJoe's Blog"
+title = "KeenJoe · 山水手记"
 theme = "PaperMod"
-languageCode = "zh-cn"
+locale = "zh-cn"
+hasCJKLanguage = true
 defaultContentLanguage = "zh"
-paginate = 10
 
 enableRobotsTXT = true
 buildDrafts = false
@@ -24,10 +24,9 @@ ShowShareButtons = false
 ShowPostNavLinks = true
 ShowBreadCrumbs = true
 ShowCodeCopyButtons = true
+hideFooter = true
 ShowWordCount = true
 ShowRssButtonInSectionTermList = true
-UseHugoToc = true
-disableSpecial1stPost = false
 disableScrollToTop = false
 hidemeta = false
 hideSummary = false
@@ -35,8 +34,8 @@ showtoc = true
 mainSections = ["posts", "claude-code"]
 
   [params.homeInfoParams]
-  Title = "Hey, I'm KeenJoe"
-  Content = "欢迎来到我的技术博客。这里记录我的技术思考、学习笔记和实践经验。"
+  Title = "你好，我是 KeenJoe"
+  Content = "记录编程实践，整理写给未来自己的学习笔记。"
 
   [[params.socialIcons]]
   name = "github"
@@ -44,7 +43,7 @@ mainSections = ["posts", "claude-code"]
 
 [params.editPost]
 URL = "https://github.com/keenJoe/keenJoe.github.io/tree/main/content"
-Text = "Suggest Changes"
+Text = "建议修改"
 appendFilePath = true
 
 [outputs]
@@ -57,9 +56,15 @@ url = "/"
 weight = 1
 
 [[menu.main]]
-identifier = "claude-code"
-name = "Claude Code"
-url = "/claude-code/"
+identifier = "posts"
+name = "文章"
+url = "/posts/"
+weight = 2
+
+[[menu.main]]
+identifier = "notes"
+name = "笔记"
+url = "/#topics"
 weight = 3
 
 [[menu.main]]
@@ -68,25 +73,11 @@ name = "归档"
 url = "/archives/"
 weight = 5
 
-[[menu.main]]
-identifier = "search"
-name = "搜索"
-url = "/search/"
-weight = 10
-
-[[menu.main]]
-identifier = "tags"
-name = "标签"
-url = "/tags/"
-weight = 15
-
-[[menu.main]]
-identifier = "categories"
-name = "分类"
-url = "/categories/"
-weight = 20
-
 [markup]
+  [markup.tableOfContents]
+  startLevel = 1
+  endLevel = 6
+
   [markup.highlight]
   anchorLineNos = false
   codeFences = true

@@ -1,0 +1,9 @@
+<footer class="footer">
+  <a href="{{ site.Home.RelPermalink }}">© {{ now.Year }} {{ site.Params.author }}</a>
+  <nav aria-label="页脚">
+    <a href="{{ "archives/" | relURL }}">归档</a>
+    {{- with site.Home.OutputFormats.Get "rss" }}
+    <a href="{{ .RelPermalink }}">RSS</a>
+    {{- end }}
+  </nav>
+</footer>

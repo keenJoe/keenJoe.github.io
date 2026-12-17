@@ -1,0 +1,14 @@
+{{- $posts := (where site.RegularPages "Section" "posts").ByPublishDate.Reverse -}}
+{{- $topics := slice -}}
+{{- $pages := $posts -}}
+{{- range where site.Sections "Params.series" true -}}
+  {{- if .RegularPages -}}
+    {{- $topics = $topics | append . -}}
+    {{- $pages = union $pages .RegularPages -}}
+  {{- end -}}
+{{- end -}}
+{{- $notesURL := printf "%s#topics" site.Home.RelPermalink -}}
+{{- if eq (len $topics) 1 -}}
+  {{- $notesURL = (index $topics 0).RelPermalink -}}
+{{- end -}}
+{{- return (dict "posts" $posts "topics" $topics "notesURL" $notesURL "pages" $pages.ByPublishDate.Reverse) -}}

@@ -1,0 +1,19 @@
+{{- $compact := .compact -}}
+{{- with .page -}}
+<div class="meta">
+  {{- if not .Date.IsZero }}
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+  {{- end }}
+  {{- if .CurrentSection.Params.series }}
+    <a class="kind" href="{{ .CurrentSection.RelPermalink }}">{{ .CurrentSection.LinkTitle }}</a>
+    {{- $page := . }}
+    {{- range $i, $chapter := .CurrentSection.RegularPages.ByWeight }}
+      {{- if eq . $page }}<span>第 {{ printf "%02d" (add $i 1) }} 节</span>{{ end }}
+    {{- end }}
+  {{- else }}
+    {{- range first 1 (.GetTerms "categories") }}<a class="kind" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+  {{- end }}
+  {{- if and (.Param "ShowReadingTime") .WordCount }}<span>{{ .ReadingTime }} 分钟阅读</span>{{ end }}
+  {{- if and (not $compact) (.Param "ShowWordCount") }}<span>{{ .WordCount }} 字</span>{{ end }}
+</div>
+{{- end -}}

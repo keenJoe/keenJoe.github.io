@@ -1,0 +1,59 @@
+{{- define "main" }}
+{{- if and .IsSection .Params.series }}
+<div class="reader-layout">
+  {{ partial "reader-sidebar.html" . }}
+  <section class="reader-main">
+    <p class="kind">{{ partial "icon.html" "book" }}学习笔记</p>
+    <h1>{{ .LinkTitle }}</h1>
+    {{- with .Content }}
+    <div class="summary">{{ . }}</div>
+    {{- else with .Description }}<p class="summary">{{ . }}</p>{{ end }}
+    {{- with .RegularPages.ByWeight }}
+    <nav class="series-index" aria-label="专题章节">
+      {{- range $i, $page := . }}
+      <a class="entry-row" href="{{ .RelPermalink }}">
+        <span class="num">{{ printf "%02d" (add $i 1) }}</span>
+        <span class="row-copy">
+          <strong>{{ .LinkTitle }}{{ if .Draft }}<small>草稿</small>{{ end }}</strong>
+          {{- with .Summary | plainify | htmlUnescape | truncate 110 }}<span>{{ . }}</span>{{ end }}
+        </span>
+        {{ partial "icon.html" "arrow" }}
+      </a>
+      {{- end }}
+    </nav>
+    <a class="go" href="{{ (index . 0).RelPermalink }}">从第一节开始 {{ partial "icon.html" "arrow" }}</a>
+    {{- else }}
+    <p class="empty">这个专题还没有公开的笔记。</p>
+    {{- end }}
+  </section>
+</div>
+{{- else }}
+<section class="journal-index">
+  <h1 class="index-title">{{ .Title }}</h1>
+  <div class="index-links">
+    <a href="{{ "archives/" | relURL }}">查看全部归档 →</a>
+    {{- with .OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">订阅 RSS</a>{{ end }}
+  </div>
+  {{- with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+  {{- $paginator := .Paginate .RegularPages.ByPublishDate.Reverse }}
+  {{- range $paginator.Pages }}
+  <a class="entry-row" href="{{ .RelPermalink }}">
+    {{ partial "icon.html" (cond .CurrentSection.Params.series "book" "file") }}
+    <span class="row-copy">
+      <strong>{{ .LinkTitle }}{{ if .Draft }}<small>草稿</small>{{ end }}</strong>
+      <span>{{ .Summary | plainify | htmlUnescape | truncate 110 }}</span>
+    </span>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    {{ partial "icon.html" "open" }}
+  </a>
+  {{- else }}<p class="empty">还没有公开的内容。</p>
+  {{- end }}
+  {{- if gt $paginator.TotalPages 1 }}
+  <nav class="turn-page" aria-label="分页">
+    {{ with $paginator.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}
+    {{ with $paginator.Next }}<a class="next" href="{{ .URL }}">下一页 →</a>{{ end }}
+  </nav>
+  {{- end }}
+</section>
+{{- end }}
+{{- end }}

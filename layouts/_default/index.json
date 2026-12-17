@@ -1,0 +1,17 @@
+{{- $catalog := partialCached "catalog.html" . -}}
+{{- $index := slice -}}
+{{- range $catalog.pages -}}
+  {{- if .Params.searchHidden }}{{ continue }}{{ end -}}
+  {{- $index = $index | append (dict
+    "title" .Title
+    "permalink" .RelPermalink
+    "summary" (.Summary | plainify | htmlUnescape)
+    "html" .Content
+    "tags" .Params.tags
+    "categories" .Params.categories
+    "topic" (cond .CurrentSection.Params.series .CurrentSection.LinkTitle "")
+    "date" (.Date.Format "01.02")
+    "draft" .Draft
+  ) -}}
+{{- end -}}
+{{- $index | jsonify -}}
